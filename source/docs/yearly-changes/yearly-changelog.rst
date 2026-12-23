@@ -71,7 +71,7 @@ After installing a :ref:`CAN FD enablement package <docs/installation/installati
 Dynamic Current Limits
 ^^^^^^^^^^^^^^^^^^^^^^
 
-Our most popular feature request from 2026 was the ability to change current limits dynamically on the fly without a blocking or expensive configuration request. This is now possible using the ``FDCurrentLimits`` parameter (`Java <https://api.ctr-electronics.com/phoenix6/latest/java/com/ctre/phoenix6/controls/params/FDCurrentLimitsParams.html>`__, `C++ <https://api.ctr-electronics.com/phoenix6/latest/cpp/structctre_1_1phoenix6_1_1controls_1_1params_1_1_f_d_current_limits_params.html>`__, `Python <https://api.ctr-electronics.com/phoenix6/latest/python/autoapi/phoenix6/controls/params/index.html#phoenix6.controls.params.FDCurrentLimitsParams>`__) in all supported control requests. This feature requires CTRE **CAN FD**.
+Our most popular feature request from 2026 was the ability to change current limits dynamically on the fly without a blocking or expensive configuration request. This is now possible using the ``FDCurrentLimits`` parameter (`Java <https://api.ctr-electronics.com/phoenix6/latest/java/com/ctre/phoenix6/controls/params/FDCurrentLimitsParams.html>`__, `C++ <https://api.ctr-electronics.com/phoenix6/latest/cpp/structctre_1_1phoenix6_1_1controls_1_1params_1_1_f_d_current_limits_params.html>`__, `Python <https://api.ctr-electronics.com/phoenix6/latest/python/autoapi/phoenix6/controls/params/index.html#phoenix6.controls.params.FDCurrentLimitsParams>`__) in all supported control requests. This feature requires CTRE **CAN FD** and Phoenix Pro.
 
 .. code-block:: java
 
