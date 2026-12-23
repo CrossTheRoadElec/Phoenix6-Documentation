@@ -5,7 +5,7 @@ CTR Electronics recognizes the importance of a robust, high-performance, and fle
 
 Firmware for the 2027 release of Phoenix 6 can be found by selecting "2027" in the firmware selection menu.
 
-The API vendordep for 2027 is available under ``https://maven.ctr-electronics.com/release/com/ctre/phoenix6/latest/Phoenix6-frc2027-latest.json``.
+The API vendordep for 2027 is available under ``https://maven.ctr-electronics.com/release/com/ctre/phoenix6/latest/Phoenix6-frc2027.1-1-latest.json``.
 
 Users will need to update both firmware and API to make use of these features.
 
