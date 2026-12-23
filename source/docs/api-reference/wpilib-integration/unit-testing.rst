@@ -42,7 +42,7 @@ Below is an example unit test that verifies the robot is enabled and verifies th
                assert HAL.initialize(500, 0);
 
                /* create the TalonFX */
-               m_fx = new TalonFX(0);
+               m_fx = new TalonFX(0, new CANBus(CANPort.CAN_S2));
                m_fxSim = m_fx.getSimState();
                /* create the simulated DC motor */
                var gearbox = DCMotor.getKrakenX60Foc(1);
@@ -112,7 +112,7 @@ Below is an example unit test that verifies the robot is enabled and verifies th
             static constexpr double kGearRatio = 10.0;
 
             /* create the TalonFX */
-            hardware::TalonFX m_fx{0};
+            hardware::TalonFX m_fx{0, CANBus{wpi::CANPort::CAN_S2}};
             sim::TalonFXSimState& m_fxSim{m_fx.GetSimState()};
             /* create the simulated DC motor */
             frc::sim::DCMotorSim m_motorSim{

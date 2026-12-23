@@ -3,7 +3,7 @@ CANivore® Intro
 
 The CTR Electronics `CANivore® <https://store.ctr-electronics.com/canivore/>`__ is a multipurpose USB-to-CAN FD device. The CANivore®:
 
-- Adds a secondary CAN FD bus to the roboRIO
+- Adds an additional CAN FD bus to the Systemcore
 
   - `CAN FD <https://store.ctr-electronics.com/can-fd/>`__ improves upon CAN with increased device bandwidth and transfer speed.
 

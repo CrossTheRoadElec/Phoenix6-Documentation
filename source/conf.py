@@ -54,6 +54,7 @@ extensions = [
     "sphinx_design",
     "sphinx_copybutton",
     "sphinx.ext.imgconverter",
+    "sphinx.ext.todo",
 ]
 
 if on_rtd:

@@ -1,11 +1,11 @@
-New for 2026
+New for 2027
 ============
 
-Engineering never stops, and neither do we. At CTR Electronics, we are constantly analyzing and reflecting on our software, documentation and hardware integration. This past year, we've made immense investments in our differential stack, data analysis with Tuner, data logging and replay pipeline and much more. We are proud to present our new for 2026 changelog!
+CTR Electronics recognizes the importance of a robust, high-performance, and flexible software ecosystem. This year, we have made many focuses on the upcoming Systemcore changes, as well as adding new features and functionality to take advantage of the new capabilities. We are excited to present our 2027 release of Phoenix 6!
 
-Firmware for the 2026 release of Phoenix 6 can be found by selecting "2026" in the firmware selection menu.
+Firmware for the 2027 release of Phoenix 6 can be found by selecting "2027" in the firmware selection menu.
 
-The API vendordep for 2026 is available under ``https://maven.ctr-electronics.com/release/com/ctre/phoenix6/latest/Phoenix6-frc2026-latest.json``.
+The API vendordep for 2027 is available under ``https://maven.ctr-electronics.com/release/com/ctre/phoenix6/latest/Phoenix6-frc2027-latest.json``.
 
 Users will need to update both firmware and API to make use of these features.
 
@@ -17,201 +17,271 @@ API
 Breaking Changes
 ^^^^^^^^^^^^^^^^
 
-- The ``new <Device>(int id)`` and ``new <Device>(int id, String canbus)`` constructors are now deprecated and will be removed in 2027. Use the ``new <Device>(int id, CANBus canbus)`` constructors instead. This change is intended to prepare users for 2027, where an explicit CAN bus declaration is necessary.
-- The minimum supported C++ version is now C++ 20, and the minimum Linux requirement is Ubuntu 22.04 / Debian Bookworm. Linux ARM32 is no longer supported.
-- C++: Improved robot project compilation times. This results in the following breaking changes: The ``ctre/phoenix6/configs/Configs.hpp`` header has been split into separate files. In generated swerve projects, ``TunerConstants.h`` must now explicitly include the motor controllers and encoder used.
-- ``DifferentialMechanism`` and ``SimpleDifferentialMechanism`` have been reworked to more closely align with the swerve API. The behavior of the difference axis has also been adjusted.
+2027 is a big year for FRC with the move to the Systemcore robot controller. Many of our API changes align Phoenix 6 with the 2027 WPILib release. We recommend reading through this list before porting a robot project.
 
-Signal Logger Improvements & Behavior Changes
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+- Phoenix 6 2027 supports the Systemcore and **no longer supports the roboRIO**.
+- LabVIEW is no longer a supported language.
+- Windows ARM64 is now a supported platform in both simulation and hardware-attached simulation.
+- Device constructors accepting a CAN bus string have been removed, as well as the constructors that only accept a device ID. All devices must now be constructed with a ``CANBus`` object.
+- ``TalonFX`` and ``TalonFXS`` ``set()`` has been renamed to ``setThrottle()``, ``get()`` to ``getThrottle()``, and ``setNeutralMode()`` to ``configNeutralMode()``. ``disable()`` has also been removed; users can call ``stopMotor()`` instead.
+- Swerve APIs now use "velocity" in place of "speeds" to match WPILib. For example, ``ApplyRobotSpeeds`` is now ``ApplyRobotVelocity``, ``SwerveDriveState.Speeds`` is now ``SwerveDriveState.Velocity``, and ``SwerveDriveState.ModuleStates`` is now ``SwerveDriveState.ModuleVelocities``.
+- ``SwerveDrivetrainConstants.CANBusName`` and ``DifferentialMotorConstants.CANBusName`` have been renamed to ``Network`` and now accept a ``CANBus`` object.
+- Swerve now uses the new WPILib field coordinate system where the origin is at the center of the field, and +X points towards the Blue Alliance. As a result, the ``BlueAlliance`` perspective has been replaced with the ``RedAlliance`` perspective. Additionally ``setOperatorForwardDirection`` now accepts a WPILib ``Alliance`` to ease this transition; ``setOperatorForwardDirectionCustom`` can be used for custom values (typically 0 deg for Red, 180 deg for Blue).
+- Support for ``SimpleDifferentialMechanism`` has been removed due to low usage and expanded support for CAN FD.
+- ``HootReplay.loadFile()`` and ``closeFile()`` have been replaced with constructing a ``HootReplay`` object and calling ``close()``. The ``CANBus`` constructors accepting a hoot log have been removed.
+- ``SignalLogger`` write functions now accept a timestamp as the last optional parameter instead of a latency.
+- ``Utils.fpgaToCurrentTime()`` and ``Utils.currentTimeToFPGATime()`` have been removed, as Phoenix 6 and WPILib now share the same timebase. Additionally, ``Utils.getSystemTimeSeconds()`` has been renamed to ``Utils.getMonotonicTimeSeconds()``.
+- ``Unmanaged.feedEnable()`` now takes seconds in all languages.
+- Device APIs now implement the WPILib ``TelemetryLoggable`` interface instead of ``Sendable``.
 
-.. image:: images/hoot-struct-support.gif
-   :alt: Picture showing playing back the pose signal in AdvantageScope
+Systemcore Support
+^^^^^^^^^^^^^^^^^^
 
-Signal logger has had quite a few changes over the off-season. Signal Logger now has support for `Protobuf <https://github.wpilib.org/allwpilib/docs/release/java/edu/wpi/first/util/protobuf/Protobuf.html>`__ and `WPILib Structs <https://github.wpilib.org/allwpilib/docs/release/java/edu/wpi/first/util/struct/Struct.html>`__, arbitrarily sized user signals, and annotation-based logging as an :doc:`Epilogue Backend </docs/api-reference/wpilib-integration/epilogue-integration>`.
-
-The behavior of the signal logger auto-start functionality has also been changed in response to user feedback to make the experience consistent between at-home testing and events. Signal Logging auto start is **only enabled** on the roboRIO 1 if a flash drive is present, and otherwise enabled by default on the roboRIO 2. Signal logging is started by any of the following (whichever occurs first):
-
-- It has been at least 1 second since program startup (allowing for calls to ``setPath``), and the robot is enabled.
-- It has been at least 5 seconds since program startup (allowing for calls to ``setPath``), and the Driver Station is connected to the robot.
-
-Additionally, ``OptimizeBusUtilization()`` now defaults to setting optimized signals to 4 Hz instead of 0 Hz, preserving data for hoot logs. Users can still get the old behavior by explicitly passing in 0 Hz.
-
-.. dropdown:: Miscellaneous Changes
-
-   - Logs from the same robot program instance / FRC match will now be grouped into a subdirectory named after the match and the date/time of the start of the match.
-   - The list of :ref:`docs/api-reference/api-usage/signal-logging:free signals` (including custom user signals) is no longer limited to WPILOG export and can now be exported to MCAP.
-
-Hoot Replay Improvements
-^^^^^^^^^^^^^^^^^^^^^^^^
-
-Hoot replay has been enhanced to simplify use cases beyond status signal playback. A ``HootAutoReplay`` API has been added to easily register custom "input" signals for logging on hardware and playback in replay. This also enables easy replay of the robot FPGA timestamp and joystick information.
+Phoenix 6 fully supports the 5 built-in Systemcore CAN buses and the 20 Motioncore CAN buses, alongside CANivore®. The native buses can be selected using the WPILib ``CANPort`` enum.
 
 .. code-block:: java
 
-   private final Camera camera = new Camera(...);
-   private PoseEstimate cameraPoseEst = new PoseEstimate();
+   /* devices on the built-in Systemcore CAN bus S2 */
+   private final CANBus systemcoreBus = new CANBus(CANPort.CAN_S2);
+   /* devices on a CANivore named "canivore" */
+   private final CANBus canivore = new CANBus("canivore");
 
-   private final HootAutoReplay autoReplay = new HootAutoReplay()
-      .withTimestampReplay()
-      .withJoystickReplay()
-      .withStruct(
-         "CameraPoseEst/pose", Pose2d.struct,
-         /* getter lambda returns the value to log */
-         () -> cameraPoseEst.pose,
-         /* setter lambda applies the value from the log */
-         val -> cameraPoseEst.pose = val.value
+   private final TalonFX elevatorLeader = new TalonFX(20, systemcoreBus);
+   private final TalonFX intakeRoller = new TalonFX(30, canivore);
+
+When a ``CANBus`` is constructed with an empty string, Phoenix 6 uses ``can_s2`` on the Systemcore.
+
+``BaseStatusSignal.waitForAll()`` and ``refreshAll()`` are both functional on every CAN bus on the Systemcore and can be called with signals spread across different CAN buses. Devices with Timesync® active are synchronized across all CAN buses.
+
+Experimental Systemcore CTRE FD Support
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+After installing a :ref:`CAN FD enablement package <docs/installation/installation-frc:experimental native systemcore can fd support>`, experimental CAN FD support can be enabled on the Systemcore S2 CAN port by calling ``CANBus.setSystemcoreCANSpeed()`` (`Java <https://api.ctr-electronics.com/phoenix6/latest/java/com/ctre/phoenix6/CANBus.html#setSystemcoreCANSpeed(org.wpilib.hardware.bus.CANPort,com.ctre.phoenix6.CANBus.CANSpeed)>`__, `C++ <https://api.ctr-electronics.com/phoenix6/latest/cpp/classctre_1_1phoenix6_1_1_c_a_n_bus.html#a9c5118444424f3e3ed9a5e4a0b781747>`__, `Python <https://api.ctr-electronics.com/phoenix6/latest/python/autoapi/phoenix6/canbus/index.html#phoenix6.canbus.CANBus.set_systemcore_can_speed>`__). This API **must** be called before any device initialization.
+
+.. danger:: For users using features that require CAN FD on the S2 port or taking advantage of the increase in bandwidth, we recommend having a CANivore® readily available. This allows the CAN bus to be transferred over in the event that something goes wrong with the experimental CAN FD support.
+
+.. code-block:: java
+
+   private final StatusCode canSpeedStatus = CANBus.setSystemcoreCANSpeed(
+      CANPort.CAN_S2, CANSpeed.CANFD_CTRE
+   );
+   private final CANBus canbus = new CANBus(CANPort.CAN_S2);
+   // Construct devices here
+
+Dynamic Current Limits
+^^^^^^^^^^^^^^^^^^^^^^
+
+Our most popular feature request from 2026 was the ability to change current limits dynamically on the fly without a blocking or expensive configuration request. This is now possible using the ``FDCurrentLimits`` parameter (`Java <https://api.ctr-electronics.com/phoenix6/latest/java/com/ctre/phoenix6/controls/params/FDCurrentLimitsParams.html>`__, `C++ <https://api.ctr-electronics.com/phoenix6/latest/cpp/structctre_1_1phoenix6_1_1controls_1_1params_1_1_f_d_current_limits_params.html>`__, `Python <https://api.ctr-electronics.com/phoenix6/latest/python/autoapi/phoenix6/controls/params/index.html#phoenix6.controls.params.FDCurrentLimitsParams>`__) in all supported control requests. This feature requires CTRE **CAN FD**.
+
+.. code-block:: java
+
+   m_motor.setControl(
+      m_request.withFDCurrentLimits(
+         m_request.FDCurrentLimits
+            // Enable overriding supply current limits with these dynamic current limits
+            .withEnableDynamicSupplyCurrentLimit(true)
+            // Enable supply current limiting
+            .withSupplyCurrentLimitEnable(true)
+            // Specify a 40A current limit
+            .withSupplyCurrentLimit(Amps.of(40))
       )
-      .withDouble(
-         "CameraPoseEst/timestamp",
-         () -> cameraPoseEst.timestamp,
-         val -> cameraPoseEst.timestamp = val.value
+   );
+
+Alerts
+^^^^^^
+
+Phoenix 6 now reports common problems as persistent alerts, which show up in the Driver Station and compatible NetworkTables dashboards. Firmware/API version mismatches, CANivore® disconnects, config failures, and Signal Logger disk space warnings are all reported automatically.
+
+The new ``AlertableCollection`` API lets users group alerts by mechanism. Any type implementing ``PhoenixAlertable``, including all devices and status signals, can be registered with a collection. Devices report ``hasReset()``, ``isConnected()``, and several critical fault conditions, while status signals report ``getStatus()``. Custom alerts can be added to the same collection.
+
+.. code-block:: java
+
+   private final CANBus canbus = new CANBus(CANPort.CAN_S2);
+   private final TalonFX leader = new TalonFX(20, canbus);
+   private final TalonFX follower = new TalonFX(21, canbus);
+   private final CANcoder encoder = new CANcoder(22, canbus);
+
+   /* alerts for all the devices on the elevator */
+   private final AlertableCollection elevatorAlerts = new AlertableCollection("Elevator")
+      .withAlertable(leader)
+      .withAlertable(follower)
+      .withAlertable(encoder)
+      .withAlert("Overheating", PhoenixAlert.Level.Medium,
+         () -> leader.getDeviceTemp().getValueAsDouble() > 80
+            ? AlertInfo.active()
+            : AlertInfo.inactive(),
+         "The elevator leader motor is overheating."
       );
 
-   private void fetchInputs() {
-      cameraPoseEst = camera.getPoseEstimate();
-   }
-
    @Override
-   public void robotPeriodic() {
-      if (!Utils.isReplay()) {
-         fetchInputs();
-      }
-      autoReplay.update();
+   public void periodic() {
+      elevatorAlerts.report();
    }
 
-We highly recommend reading over the :doc:`improved hoot replay </docs/api-reference/api-usage/hoot-replay>` documentation for understanding how to integrate hoot replay into your robot program.
+Mechanisms generated by Tuner X now include an ``AlertableCollection`` for their devices out of the box.
 
-Additionally, the Signal Logger is now supported in Hoot Replay with the following behavior:
+Logging & Replay Improvements
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-- Signal Logger is always enabled during replay. As a result, ``SignalLogger::Start()`` and ``SignalLogger::Stop()`` are ignored.
-- The replayed log will always be written to a ``replay_<date>_<time>/`` subfolder next to the original log.
-- All custom signals written during replay will be automatically placed under ``hoot_replay/`` in the log.
-- The replayed log also contains all status signals and custom signals from the original log, excluding those starting with ``hoot_replay/``.
+All CAN buses are now logged to a **single hoot log**, and Hoot Replay replays every CAN bus present in that log. This makes it much easier to manage logs on robots that use more than one CAN bus.
 
-This can be useful to log the new outputs after making changes to program logic.
+``HootTelemetryBackend`` has been added to integrate the ``SignalLogger`` with the new WPILib ``Telemetry`` API. In Java, this replaces ``HootEpilogueBackend``.
 
-Investments in Differential
-^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Driver Station data is now logged and replayed through ``HootAutoReplay`` using ``withDriverStationReplay()`` and ``withMatchInfoReplay()``. This is required for Hoot Replay to automatically enable the robot.
 
-Our differential API has seen a variety of changes and feature additions that should enhance and expand the capabilities of teams building differential systems (such as Differential Wrists or Elevators). ``SimpleDifferentialMechanism`` and ``DifferentialMechanism`` have been reworked to more closely align with swerve. Both APIs now take a ``DifferentialMotorConstants`` object on construction, internally construct and configure the motor controllers (with initial configs objects), and provide useful APIs such as ``getAveragePosition()`` and ``setPosition(avg, diff)``. Support has also been added for ``MotionMagicExpo`` and ``MotionMagicVelocity`` on the average axis.
+.. code-block:: java
 
-Additionally, configs have been added to control the behavior of continuous wrapping and gear ratios on the difference axis. This also comes with a **breaking change** in behavior on the differential axis: the **full differential output** is now added/subtracted from each motor, and the difference axis uses **half the difference** in position/velocity between the two motors. This effectively means that PID gains do not change, but setpoints on the difference axis must be halved.
+   public class Robot extends TimedRobot {
+      /* construct HootReplay before any devices to replay a log */
+      private final HootReplay replay = new HootReplay("./logs/example.hoot");
 
-User documentation for the differential API can be found :doc:`here </docs/api-reference/mechanisms/differential/differential-overview>`. We highly recommend users read over the `full changelog <https://api.ctr-electronics.com/changelog>`__ for a full list changes to the differential API.
+      /* log and replay timestamp and Driver Station data */
+      private final HootAutoReplay timeAndDSReplay = new HootAutoReplay()
+         .withTimestampReplay()
+         .withDriverStationReplay()
+         .withJoystickReplay();
+
+      public Robot() {
+         addPeriodic(timeAndDSReplay::update, DEFAULT_PERIOD, -0.001);
+      }
+   }
+
+Take a look at the :doc:`hoot replay </docs/api-reference/api-usage/hoot-replay>` documentation for more information on integrating hoot replay into your robot program.
 
 Improvements to Swerve
 ^^^^^^^^^^^^^^^^^^^^^^
 
-Swerve has seen a number of enhancements. We've added a ``LinearPath`` API that generates a linear path between two poses with constant velocity and acceleration limits. A ``WheelForceCalculator`` has also been added that calculates the wheel force feedforwards to apply for the given target robot accelerations or change in ``ChassisSpeeds``, based on the robot mass and MOI.
+Pigeon® 3.0 support has been added to the swerve API. As a result, ``SwerveDrivetrainConstants`` and ``SwerveDrivetrain`` (and C++ ``SimSwerveDrivetrain``) are now both generic over the Pigeon® type (``Pigeon2Configuration``/``Pigeon3Configuration`` and ``Pigeon2``/``Pigeon3``, respectively).
 
-The generated swerve project has been updated to include a default "drive straight" autonomous command that slowly drives forward for 5 seconds.
+Swerve has also seen a few quality of life improvements:
 
-Additionally, the ``SeedFieldCentric(Rotation2d)`` overload has been added to reset the heading of the robot to the given operator-perspective heading. The generated swerve project has also been updated to include a simple drive-straight auton and log to ``SignalLogger`` using the new WPILib Struct and Struct array support.
+- Swerve simulation now supports simulating using Kraken X44 devices.
+- ``SwerveDriveState`` now supports WPILib Structs, so the entire drivetrain state can be logged with a single call to ``SignalLogger.writeStruct()``.
+- Added ``SwerveRequest.Coast`` to coast the drive motors. The steer motors will apply their configured neutral mode.
+- ``LinearPath`` is now a static factory that generates a WPILib ``HolonomicTrajectory`` and supports a non-zero goal velocity. Note that ``LinearPath`` does not ensure that both the translational and the rotational profile end at the same time, so it is still recommended that the goal velocity is left 0.
+- ``WheelForceCalculator.calculate()`` now takes a WPILib ``ChassisAccelerations`` object.
+- ``PhoenixPIDController`` has been updated to better match the latest WPILib ``PIDController``.
+- C++: Added ``using`` declarations in ``SwerveDrivetrain`` and ``SwerveModule`` so template parameters no longer need to be repeated.
 
-Additional Language Support for C#
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Performance & Language Improvements
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-.. image:: images/csharp-demo.gif
-   :alt: Video of running a WinUI3 app that manipulates a simulated Talon
-
-C# has received some much needed updates that bring it to feature parity with the other supported languages. C# fits the middle-ground for users looking for type safety without using an unmanaged language like C++.
-
-Check out the :ref:`installation instructions <docs/installation/installation-nonfrc:API Installation>` on installing the nuget.
-
-Additional Utility Functions
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-We've added a couple new utility functions, specifically for interacting with status signals.
-
-- Added ``StatusSignal::IsNear(target, tolerance)`` utility function that checks whether the signal is near a target value given tolerance.
-- Added ``StatusSignalCollection``, a lightweight ``List<BaseStatusSignal>`` wrapper that provides ``waitForAll``/``refreshAll``/etc. This can be used to easily register status signals from multiple classes for a single ``refreshAll`` call.
-- Java: Added ``List<BaseStatusSignal>`` overloads to ``waitForAll``/``refreshAll``/etc.
-- C++: Replaced the ``std::vector`` and ``std::array`` overloads with a ``std::span`` overload for APIs such as ``WaitForAll``/``RefreshAll``/``OptimizeBusUtilization``/etc.
-
-Enhancements to Error Reporting
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-Some changes have been made to the API to improve error reporting.
-
-- StatusSignal ``WaitForAll()`` and ``RefreshAll()`` now report errors for all the status signals involved that errored.
-- StatusSignal ``WaitForAll()`` and ``RefreshAll()`` now propagate an ``InvalidNetwork`` error to all the provided status signals.
-
-Talon FX® Improvements
-----------------------
-
-Improvements to follower have been made, specifically in regards to when the leader active request is Voltage-based.
-
-- Follower and DifferentialFollower now follow ``MotorVoltage`` instead of ``DutyCycle`` when the leader is running a voltage control output type.
-- Follower now follows the leader's coast/brake.
-
-Additionally, :ref:`docs/api-reference/device-specific/talonfx/motion-magic:dynamic motion magic® expo` control requests have been added. Furthermore, the ``GravityArmPositionOffset`` config has also been added to offset the position used for arm kG calculations (within (-0.25, 0.25) rot).
+The performance of all Java APIs that call into native code has been improved by as much as 40%, and all languages now have full support for unicode characters.
 
 .. dropdown:: Miscellaneous Changes
 
-   - Added support for simple gain scheduling in position PID closed-loop control based on closed-loop error. For more information, see the API documentation of ``ClosedLoopGeneralConfigs::GainSchedErrorThreshold``, ``ClosedLoopGeneralConfigs::GainSchedKpBehavior``, and ``SlotConfigs::GainSchedBehavior``.
-   - Added ``MotionMagicAtTarget`` status signal, which returns whether the motion profile has completed (equivalent to checking that ``MotionMagicIsRunning``, the ``ClosedLoopReference`` is the final target, and the ``ClosedLoopReferenceSlope`` is 0).
+   - Added an API for Pigeon® 3.0. The ``CommonPigeon`` hardware trait can be used to implement code generic over the Pigeon® type.
+   - ``Pigeon*``: Added ``getQuaternion()`` to get the orientation of the Pigeon® as a WPILib ``Quaternion``.
+   - Simulation: Added support for simulating devices on multiple CAN buses. This requires that all devices on the same CAN bus are constructed using the same CAN bus string. Additionally, the CAN bus strings ``""`` and ``"*"`` are treated as unique CAN buses in simulation.
+   - Added ``getIsConnectedChecker()`` to all devices, which returns a thread-safe lambda to check whether the device is connected.
+   - Devices now implement a default ``toString()``.
+   - Added the ``IsDeviceCANGood`` and ``IsSeasonPassLicensed`` status signals to all devices. ``IsDeviceCANGood`` reports the state of the CAN bus as seen by the device, which can help diagnose wiring issues or duplicate device IDs.
+   - Non-FRC: The C++ units library has moved to the ``wpi/units`` folder and the ``wpi::units`` namespace. Additionally, the units headers now use the ``.hpp`` extension.
 
-Kraken X44
-^^^^^^^^^^
+Talon FX®/Talon FXS® Improvements
+---------------------------------
 
-Improvements to FOC have been made to improve peak performance.
+IntegrAdapt™
+^^^^^^^^^^^^
 
-Additionally, Kraken X44 simulation support has been added via ``TalonFXSimState::SetMotorType``.
+Talon FX® and Talon FXS® now support **IntegrAdapt™**, a Phoenix Pro feature that significantly improves the response of a mechanism to sudden changes in load. When a mechanism is using kI, IntegrAdapt™ rapidly adapts the integral term to the new load. This minimizes overshoot and undershoot, allowing the mechanism to return to its target much faster.
 
-Talon FXS®
-^^^^^^^^^^
+.. image:: images/integradapt-demo-plot.png
+   :width: 500
+   :alt: Demonstrated improvement from enabling IntegrAdapt
 
-.. image:: images/generic-bldc.png
-   :alt: Picture of a generic sensored BLDC
+IntegrAdapt™ is enabled per slot using the ``IntegrAdaptScalar`` and ``IntegrAdaptRampTime`` configs. The scalar sets the maximum strength of IntegrAdapt™ (from 0.0 to 1.0), and the ramp time sets how quickly it ramps up to that strength (from 0.0 to 1.0 seconds). Both configs must be nonzero to enable IntegrAdapt™. We recommend tuning them only after all other gains have been tuned.
 
-Our **non-FRC** customers can now utilize generic sensored (with hall effects) BLDC motors up to 24V on Talon FXS®. This enables use cases for industrial motors in automation. Take a look at the ``Custom Brushless Motor`` configs for more information on how to configure this.
+.. code-block:: java
+
+   var slot0Configs = new Slot0Configs()
+      .withKS(0.1)
+      .withKV(0.12)
+      .withKP(4.8)
+      .withKI(2)
+      .withKD(0.1)
+      /* run IntegrAdapt at half strength, ramping up over 10 ms */
+      .withIntegrAdaptScalar(0.5)
+      .withIntegrAdaptRampTime(Seconds.of(0.010));
+
+   m_talonFX.getConfigurator().apply(slot0Configs);
+
+Follower Improvements
+^^^^^^^^^^^^^^^^^^^^^
+
+A new ``Fault_FollowerMissingLeader`` fault has been added to Talon FX® and Talon FXS®. This fault is asserted when a follower cannot find its leader on the CAN bus, or when the leader's output status signal has been disabled. This makes it much easier to catch misconfigured follower setups. This fault is included in the ``PhoenixAlertable`` implementation for these devices.
 
 Phoenix Tuner X
 ---------------
 
 Tuner has seen a number of new feature additions, bug fixes, and general improvements.
 
-Elevator Mechanism Support
+Connecting to Systemcore
+^^^^^^^^^^^^^^^^^^^^^^^^
+
+Tuner X now supports the 2027 Systemcore, including updated default SSH credentials, robot address and logging folder. When connected to a Systemcore running a Phoenix 6 robot program, all Systemcore CAN buses are enumerated automatically. Scanning the Motioncore CAN buses can be enabled in Settings.
+
+Phoenix Tuner Bare Essentials
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.. image:: images/tuner-bare-essentials.png
+   :alt: Picture of the Phoenix Tuner Bare Essentials web page listing devices on multiple CAN buses
+
+The Phoenix diagnostic server now hosts **Phoenix Tuner Bare Essentials**, a lightweight web page for basic device management. This page is intended for users who are unable to install Tuner X. Navigate to ``http://<robot address>:1250/tuner`` in any web browser while a Phoenix 6 robot program or the Temporary Diagnostic Server is running.
+
+Phoenix Tuner Bare Essentials supports listing and blinking CAN devices, changing device IDs and names, viewing and copying Self Tests, and updating device firmware from a release zip. For other features such as device control, swerve generation, and plotting, use Phoenix Tuner X instead.
+
+Experimental Linux Release
 ^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-.. image:: images/elevator-mechanism.png
-   :alt: Picture of elevator homepage in Tuner
+.. danger:: This is provided as-is and no support will be given. We are making this available as an experiment to determine customer demand and stability across the wide ecosystem that is Linux.
 
-Under the Mechanisms page in Tuner X is the Elevator Generator. This utility guides the user through determining the necessary constants and configurations for a working Elevator subsystem. Take a read through the :doc:`relevant documentation pages </docs/tuner/tuner-elev/index>` for information on how this works!
+An experimental build of Tuner X is available for testing `here <https://github.com/CrossTheRoadElec/linux-tuner-experimental>`__. Please see the README of the GitHub repository for additional information.
 
-Multi-device Control & Plot
-^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Faster and Smaller
+^^^^^^^^^^^^^^^^^^
 
-.. image:: images/tuner-multidevice-preview.png
-   :alt: Picture of tuning a differential system in control & plot
+.. image:: images/tuner-device-grid.png
+   :alt: Picture of the reworked Device List data grid with resized columns, sorted by CAN bus
 
-One of the most asked features of Phoenix Tuner has been the ability to control and plot multiple devices simultaneously. We are proud to announce that this feature will now be available for the 2026 season. This page can be found in the left-hand sidebar.
+We've spent a lot of time improving the performance of Tuner X.
 
-Integrated Log Analysis (Beta)
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+- Startup time is significantly faster on Windows, macOS and iOS. On Windows, Tuner X launches about 53% faster and is ready to use about 33% faster.
+- The installed size of Tuner X has been reduced by roughly half on Windows, macOS and iOS.
+- The data grid on the Device List and Tuner History pages has been reworked and is significantly faster. Columns can now be resized, dragged to reorder and sorted by clicking the column header.
+- The layout of Tuner X has been significantly improved on small and high DPI displays.
 
-.. image:: images/tuner-loganalyzer.png
-   :alt: Picture of plotting a hoot log directly in Tuner
+Log Analyzer
+^^^^^^^^^^^^
 
-Hoot logs can now be directly plotted in Tuner. This feature is marked as beta as we continue to refine and improve the process. This page is available by going to :guilabel:`Tools` (magic wand in the sidebar) and then clicking on :guilabel:`Log Analyzer (Beta)`.
+.. image:: images/tuner-log-analyzer.png
+   :alt: Picture of plotting the elements of a logged double array in the Log Analyzer
 
-Feedback is welcome and can be submitted by sending us an `email <mailto:support@ctr-electronics.com>`__!
+The Log Analyzer page is now feature complete. 2027 adds Tuner X support for viewing hoot logs that contain WPILib Structs, Protobufs, strings, arrays, and its combinations.
 
-CANdle® Animations Preview
-^^^^^^^^^^^^^^^^^^^^^^^^^^
+Project Generation
+^^^^^^^^^^^^^^^^^^
 
-.. image:: images/tuner-candle-preview.png
-   :alt: Picture of tuner animations tab
+The Elevator Generator can now generate an example subsystem directly into a robot project, and the Swerve Project Generator can now generate a complete example robot project. All generated mechanisms have been updated for 2027 and include alerts for their devices.
 
-The traditional control interface has been replaced with a CANdle® animations tab, directly in Tuner. This allows you to have a real-time preview of the state of your LED strip and also includes generation functionality. The built-in generator will take your current CANdle® animations and solid colors, and create a subsystem that you can implement in your robot program.
+The Swerve Generator now has an improved generation flow to allow users to generate a project, creating the folder in the process.
+
+.. image:: images/tuner-generate-project.png
+   :alt: Picture of the Generate Example Project dialog with the option to create a new folder
+
+Additionally, all project generators now support Java Commands v3, including ``OpMode`` support for generated swerve projects using Commands v3. This is available as a separate "Java Commands v3" language selection in Tuner X, or ``java-cmd3`` in ``corvus``. Java Commands v2 remains supported through the "Java" option in Tuner X, or ``java`` in ``corvus``.
 
 Miscellaneous Improvements
 ^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Beyond the big ticket feature adds is loads of smaller enhancements throughout the application.
+.. image:: images/tuner-update-frequency.png
+   :alt: Picture of the Configure Update Frequency option when right-clicking a signal in the Plotter
 
-- Reworked the flyout to be minimized by default and show a flat list of icons.
-- Reworked configs to be a nested menu. This improves the performance and makes it more reusable across the application.
-- Added support for extracting and deleting folders on the Hoot Extractor page.
-- Added batch licensing to device history.
+There have been a large number of smaller enhancements throughout Tuner X.
+
+- Added the option to configure a signal's update frequency in the Plotter. Right-click a signal in the signal list and select :guilabel:`Configure Update Frequency`.
+- Added the ability to copy the latest value of a plotted signal to the clipboard. Signal groups are copied as tab-separated values for easy pasting into spreadsheets.
+- Control request sliders in Signal & Control now use control-specific default ranges, which can be expanded up to the hard minimum and maximum.
+- The CHRP Generator now uses ``passerine``, our rewritten CLI that converts MIDI to CHRP, and has an improved process for selecting the MIDI input and CHRP output.
+- Added a button to the top of the Settings page to open the Diagnostic Log on Windows and macOS, along with significant performance improvements to the Diagnostic Log.
+- Self Tests now include the CAN bus speed reported by the device.

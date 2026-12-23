@@ -51,13 +51,46 @@ Installing Phoenix 6 (FRC)
 
          python3 -m pip install phoenix6
 
-   .. tab-item:: LabVIEW
+Experimental Native Systemcore CAN FD Support
+---------------------------------------------
 
-      Download the Phoenix Offline Installer from the `Latest GitHub Release <https://github.com/CrossTheRoadElec/Phoenix-Releases/releases>`__, and install it on the computer (with the LabVIEW component checked). This will put the Phoenix LabVIEW VIs into the "WPI Robotics Library -> Third Party -> CTRE" pallette for LabVIEW development.
+.. danger:: For users using features that require CAN FD on the S2 port or taking advantage of the increase in bandwidth, we recommend having a CANivore® readily available. This allows the CAN bus to be transferred over in the event that something goes wrong with the experimental CAN FD support.
 
-      To deploy robot projects with Phoenix, you need to first download the Phoenix Libraries to the roboRIO. This can be done one of two ways:
+Users must first install our `CAN FD enablement package <https://ctre.download/files/systemcore/ctre-canfd_1.0_systemcoreos_27.1.ipk>`__.
 
-      1. Phoenix Tuner X under "Settings -> FRC Advanced -> Install LabVIEW"
-      2. LabVIEW under "Tools -> FIRST Robotics Tools -> Download CTRE Phoenix Libs".
+Experimental CAN FD support can then be enabled on the Systemcore S2 CAN port by calling ``CANBus.setSystemcoreCANSpeed()``. This API **must** be called before any device initialization.
 
-      After the libraries are downloaded, hard deploy (run as startup) a LabVIEW program and restart the roboRIO.
+.. tab-set::
+
+   .. tab-item:: Java
+      :sync: java
+
+      .. code-block:: java
+
+         private final StatusCode canSpeedStatus = CANBus.setSystemcoreCANSpeed(
+            CANPort.CAN_S2, CANSpeed.CANFD_CTRE
+         );
+         private final CANBus canbus = new CANBus(CANPort.CAN_S2);
+         // Construct devices here
+
+   .. tab-item:: C++
+      :sync: cpp
+
+      .. code-block:: cpp
+
+         ctre::phoenix::StatusCode canSpeedStatus = CANBus::SetSystemcoreCANSpeed(
+            wpi::CANPort::CAN_S2, CANSpeed::CANFD_CTRE
+         );
+         CANBus canbus{wpi::CANPort::CAN_S2};
+         // Construct devices here
+
+   .. tab-item:: Python
+      :sync: python
+
+      .. code-block:: python
+
+         can_speed_status = CANBus.set_systemcore_can_speed(
+            wpi.CANPort.CAN_S2, CANSpeed.CANFD_CTRE
+         )
+         canbus = CANBus(wpi.CANPort.CAN_S2)
+         # Construct devices here

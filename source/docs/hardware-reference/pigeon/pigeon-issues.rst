@@ -18,9 +18,9 @@ A new section in Tuner X :guilabel:`Settings` labeled **Pigeon 2 Workaround** ha
 
 Once the workaround has been applied, the device will show up in the :guilabel:`Devices` menu and the LED should be alternating green/orange. :ref:`Field-upgrade <docs/tuner/device-details-page:field-upgrade firmware version>` the firmware version and power cycle the CANivore®.
 
-Option 2: Connect to the roboRIO Bus
-------------------------------------
+Option 2: Connect to a Systemcore CAN 2.0 Bus
+---------------------------------------------
 
-Connect the Pigeon® 2.0 to the roboRIO CAN Bus and :ref:`field-upgrade <docs/tuner/device-details-page:field-upgrade firmware version>` the firmware version.
+Connect the Pigeon® 2.0 to a native Systemcore CAN bus configured for CAN 2.0 and :ref:`field-upgrade <docs/tuner/device-details-page:field-upgrade firmware version>` the firmware version.
 
-.. note:: We recommend power cycling the Pigeon® 2.0 after moving CAN bus leads from CANivore® to roboRIO CAN bus to ensure a clean transition.
+.. note:: We recommend power cycling the Pigeon® 2.0 after moving CAN bus leads from CANivore® to a Systemcore CAN bus to ensure a clean transition.

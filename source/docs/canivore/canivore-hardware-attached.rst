@@ -10,7 +10,7 @@ CANivore® supports hardware-attached simulation when used in an `FRC robot prog
 
 To utilize hardware-attached simulation, ensure the CANivore® is connected directly via USB to the machine running the simulation. All devices on the CANivore® CAN Bus should be independently powered, as the CANivore® does not provide power. In the robot program, the CANivore® name or ``*`` must be specified in the device constructor.
 
-.. important:: Any motors/actuators that have been connected to a roboRIO CAN Bus at any time must be factory defaulted due to them being :ref:`FRC Locked <docs/api-reference/api-usage/enabling-actuators:frc lock>`. Factory defaulting can be done in :ref:`Tuner X <docs/tuner/configs:tuner configs>` and should be done when the CANivore® is **not** connected to a roboRIO.
+.. important:: Any motors/actuators that have been connected to a Systemcore CAN bus at any time must be factory defaulted due to them being :ref:`FRC Locked <docs/api-reference/api-usage/enabling-actuators:frc lock>`. Factory defaulting can be done in :ref:`Tuner X <docs/tuner/configs:tuner configs>` and should be done when the CANivore® is **not** connected to a Systemcore.
 
 .. tab-set::
 

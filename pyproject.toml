@@ -10,12 +10,12 @@ dependencies = [
     "furo==2025.12.19",
     "jsmin==3.0.1",
     "latex==0.7.0",
-    "packaging==26.3",
+    "packaging==26.4",
     "sphinx==9.2.0",
     "sphinx-copybutton==0.5.2",
     "sphinx-hoverxref==1.4.2",
     "sphinx-notfound-page==1.1.0",
-    "sphinx_design==0.7.0",
+    "sphinx_design==0.8.0",
     "sphinxcontrib-svg2pdfconverter==2.1.0",
     "sphinxext-mimic==0.1.1",
     "sphinxext-opengraph==0.13.0",
@@ -24,7 +24,7 @@ dependencies = [
 
     # Dependencies that often need to get updated
     "black>=26.10.1",
-    "urllib3==2.8.0",
+    "urllib3==2.8.1",
     "jinja2==3.1.6",
     "requests==2.34.2",
 

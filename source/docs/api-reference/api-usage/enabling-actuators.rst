@@ -25,7 +25,7 @@ In non-FRC applications, ``Unmanaged.feedEnable()`` **must be called periodicall
       .. code-block:: java
 
          // feed the enable signal, timeout after 100ms
-         Unmanaged.feedEnable(100);
+         Unmanaged.feedEnable(0.100);
 
    .. tab-item:: C++
       :sync: C++
@@ -33,7 +33,7 @@ In non-FRC applications, ``Unmanaged.feedEnable()`` **must be called periodicall
       .. code-block:: cpp
 
          // feed the enable signal, timeout after 100ms
-         unmanaged::FeedEnable(100);
+         unmanaged::FeedEnable(100_ms);
 
    .. tab-item:: Python
       :sync: python
@@ -50,4 +50,4 @@ This must also be called to control devices in Phoenix Tuner X.
 FRC Lock
 --------
 
-When a device is connected to a roboRIO for use in FRC, the device becomes FRC-locked and will require the Driver Station enable signal for actuation. The device FRC lock can be reset by factory-defaulting the device in :doc:`Phoenix Tuner X </docs/tuner/configs>`.
+When a device is connected to a Systemcore for use in FRC, the device becomes FRC-locked and will require the Driver Station enable signal for actuation. The device FRC lock can be reset by factory-defaulting the device in :doc:`Phoenix Tuner X </docs/tuner/configs>`.

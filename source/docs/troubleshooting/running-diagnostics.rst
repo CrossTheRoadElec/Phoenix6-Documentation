@@ -16,13 +16,13 @@ Phoenix Diagnostics will automatically run assuming you have instantiated a CTR 
 
       .. code-block:: java
 
-         private TalonFX m_motor = new TalonFX(0);
+         private TalonFX m_motor = new TalonFX(0, new CANBus(CANPort.CAN_S2));
 
    .. tab-item:: C++
 
       .. code-block:: cpp
 
-         hardware::TalonFX m_talonFX{0};
+         hardware::TalonFX m_talonFX{0, CANBus{wpi::CANPort::CAN_S2}};
 
 When the program runs, it will print text to the console similar to the below
 

@@ -1,7 +1,7 @@
 Using the Differential Mechanism API
 ====================================
 
-``DifferentialMechanism`` (`Java <https://api.ctr-electronics.com/phoenix6/stable/java/com/ctre/phoenix6/mechanisms/DifferentialMechanism.html>`__, `C++ <https://api.ctr-electronics.com/phoenix6/stable/cpp/classctre_1_1phoenix6_1_1mechanisms_1_1_differential_mechanism.html>`__, `Python <https://api.ctr-electronics.com/phoenix6/stable/python/autoapi/phoenix6/mechanisms/differential_mechanism/index.html>`__) and ``SimpleDifferentialMechanism`` (`Java <https://api.ctr-electronics.com/phoenix6/stable/java/com/ctre/phoenix6/mechanisms/SimpleDifferentialMechanism.html>`__, `C++ <https://api.ctr-electronics.com/phoenix6/stable/cpp/classctre_1_1phoenix6_1_1mechanisms_1_1_simple_differential_mechanism.html>`__, `Python <https://api.ctr-electronics.com/phoenix6/stable/python/autoapi/phoenix6/mechanisms/simple_differential_mechanism/index.html>`__) **automatically** set up and applies **all configs** to the two provided motor controllers on construction. Additionally, the mechanisms provide functions to control the mechanism, pull out relevant signals, and automatically detect and disable on fault conditions.
+``DifferentialMechanism`` (`Java <https://api.ctr-electronics.com/phoenix6/stable/java/com/ctre/phoenix6/mechanisms/DifferentialMechanism.html>`__, `C++ <https://api.ctr-electronics.com/phoenix6/stable/cpp/classctre_1_1phoenix6_1_1mechanisms_1_1_differential_mechanism.html>`__, `Python <https://api.ctr-electronics.com/phoenix6/stable/python/autoapi/phoenix6/mechanisms/differential_mechanism/index.html>`__) **automatically** sets up and applies **all configs** to the two provided motor controllers on construction. Additionally, the mechanism provides functions to control the mechanism, pull out relevant signals, and automatically detect and disable on fault conditions.
 
 .. tip:: The configs applied to the motor controllers, including invert and neutral mode, can be adjusted using the ``LeaderInitialConfigs`` and ``FollowerInitialConfigs``. For more information, see :doc:`/docs/api-reference/mechanisms/differential/differential-setup`.
 
@@ -10,148 +10,88 @@ Running Control Requests
 
 The differential mechanism can be controlled by calling ``setControl`` with one of the supported control requests.
 
+``DifferentialMechanism`` (requires `Phoenix Pro <https://store.ctr-electronics.com/products/phoenix-pro/>`__ and `CANivore® <https://store.ctr-electronics.com/products/canivore>`__) accepts two separate control requests. The first is run on the Average axis, while the second is run on the Difference axis. Both control requests must use the same :ref:`control output type <docs/api-reference/device-specific/talonfx/talonfx-control-intro:control output types>`. All control output types are supported, as are all parameters within the two provided control requests. However, note that Motion Magic® is not supported on the Difference axis.
+
+.. note:: Common parameters such as ``UseTimesync`` only need to be set on the Average axis control request.
+
 .. tab-set::
 
-   .. tab-item:: ``DifferentialMechanism``
-      :sync: differential
+   .. tab-item:: Java
+      :sync: Java
 
-      The full ``DifferentialMechanism`` (requires `Phoenix Pro <https://store.ctr-electronics.com/products/phoenix-pro/>`__ and `CANivore® <https://store.ctr-electronics.com/products/canivore>`__) accepts two separate control requests. The first is run on the Average axis, while the second is run on the Difference axis. Both control requests must use the same :ref:`control output type <docs/api-reference/device-specific/talonfx/talonfx-control-intro:control output types>`. All control output types are supported, as are all parameters within the two provided control requests. However, note that Motion Magic® is not supported on the Difference axis.
+      .. code-block:: java
 
-      .. note:: Common parameters such as ``UseTimesync`` only need to be set on the Average axis control request.
+         // Run Motion Magic on the Average axis, Position on the Difference axis
+         final MotionMagicVoltage avgRequest = new MotionMagicVoltage(0).withSlot(0);
+         final PositionVoltage diffRequest = new PositionVoltage(0).withSlot(1);
 
-      .. tab-set::
+         // Apply a TrapezoidProfile to the Difference axis for smoother motion
+         final TrapezoidProfile diffProfile = new TrapezoidProfile(
+            new TrapezoidProfile.Constraints(80, 320)
+         );
+         TrapezoidProfile.State diffSetpoint = new TrapezoidProfile.State();
+         TrapezoidProfile.State diffGoal = new TrapezoidProfile.State();
 
-         .. tab-item:: Java
-            :sync: Java
+         // Update the Difference setpoint and control the mechanism
+         diffGoal = new TrapezoidProfile.State(5.0, 0.0);
+         diffSetpoint = diffProfile.calculate(0.020, diffSetpoint, diffGoal);
 
-            .. code-block:: java
+         diffMech.setControl(
+            avgRequest.withPosition(10.0),
+            diffRequest.withPosition(diffSetpoint.position)
+               .withVelocity(diffSetpoint.velocity)
+         );
 
-               // Run Motion Magic on the Average axis, Position on the Difference axis
-               final MotionMagicVoltage avgRequest = new MotionMagicVoltage(0).withSlot(0);
-               final PositionVoltage diffRequest = new PositionVoltage(0).withSlot(1);
+   .. tab-item:: C++
+      :sync: C++
 
-               // Apply a TrapezoidProfile to the Difference axis for smoother motion
-               final TrapezoidProfile diffProfile = new TrapezoidProfile(
-                  new TrapezoidProfile.Constraints(80, 320)
-               );
-               TrapezoidProfile.State diffSetpoint = new TrapezoidProfile.State();
-               TrapezoidProfile.State diffGoal = new TrapezoidProfile.State();
+      .. code-block:: cpp
 
-               // Update the Difference setpoint and control the mechanism
-               diffGoal = new TrapezoidProfile.State(5.0, 0.0);
-               diffSetpoint = diffProfile.calculate(0.020, diffSetpoint, diffGoal);
+         // Run Motion Magic on the Average axis, Position on the Difference axis
+         controls::MotionMagicVoltage avgRequest = controls::MotionMagicVoltage{0_tr}.WithSlot(0);
+         controls::PositionVoltage diffRequest = controls::PositionVoltage{0_tr}.WithSlot(1);
 
-               diffMech.setControl(
-                  avgRequest.withPosition(10.0),
-                  diffRequest.withPosition(diffSetpoint.position)
-                     .withVelocity(diffSetpoint.velocity)
-               );
+         // Apply a TrapezoidProfile to the Difference axis for smoother motion
+         frc::TrapezoidProfile<units::turn_t> diffProfile{{80_tps, 320_tr_per_s_sq}};
+         frc::TrapezoidProfile<units::turn_t>::State diffSetpoint{};
+         frc::TrapezoidProfile<units::turn_t>::State diffGoal{};
 
-         .. tab-item:: C++
-            :sync: C++
+         /* Update the Difference setpoint and control the mechanism */
+         diffGoal = frc::TrapezoidProfile<units::turn_t>::State{5_tr, 0_tps};
+         diffSetpoint = diffProfile.Calculate(20_ms, diffSetpoint, diffGoal);
 
-            .. code-block:: cpp
+         diffMech.SetControl(
+            avgRequest.WithPosition(10_tr),
+            diffRequest.WithPosition(diffSetpoint.position)
+               .WithVelocity(diffSetpoint.velocity)
+         );
 
-               // Run Motion Magic on the Average axis, Position on the Difference axis
-               controls::MotionMagicVoltage avgRequest = controls::MotionMagicVoltage{0_tr}.WithSlot(0);
-               controls::PositionVoltage diffRequest = controls::PositionVoltage{0_tr}.WithSlot(1);
+   .. tab-item:: Python
+      :sync: python
 
-               // Apply a TrapezoidProfile to the Difference axis for smoother motion
-               frc::TrapezoidProfile<units::turn_t> diffProfile{{80_tps, 320_tr_per_s_sq}};
-               frc::TrapezoidProfile<units::turn_t>::State diffSetpoint{};
-               frc::TrapezoidProfile<units::turn_t>::State diffGoal{};
+      .. code-block:: python
 
-               /* Update the Difference setpoint and control the mechanism */
-               diffGoal = frc::TrapezoidProfile<units::turn_t>::State{5_tr, 0_tps};
-               diffSetpoint = diffProfile.Calculate(20_ms, diffSetpoint, diffGoal);
+         # Run Motion Magic on the Average axis, Position on the Difference axis
+         self._avg_request = controls.MotionMagicVoltage(0).with_slot(0)
+         self._diff_request = controls.PositionVoltage(0).with_slot(1)
 
-               diffMech.SetControl(
-                  avgRequest.WithPosition(10_tr),
-                  diffRequest.WithPosition(diffSetpoint.position)
-                     .WithVelocity(diffSetpoint.velocity)
-               );
+         # Apply a TrapezoidProfile to the Difference axis for smoother motion
+         self._diff_profile = TrapezoidProfile(
+            TrapezoidProfile.Constraints(80, 320)
+         )
+         self._diff_setpoint = TrapezoidProfile.State()
+         self._diff_goal = TrapezoidProfile.State()
 
-         .. tab-item:: Python
-            :sync: python
+         # Update the Difference setpoint and control the mechanism
+         self._diff_goal = TrapezoidProfile.State(5.0, 0.0)
+         self._diff_setpoint = self._diff_profile.calculate(0.020, self._diff_setpoint, self._diff_goal)
 
-            .. code-block:: python
-
-               # Run Motion Magic on the Average axis, Position on the Difference axis
-               self._avg_request = controls.MotionMagicVoltage(0).with_slot(0)
-               self._diff_request = controls.PositionVoltage(0).with_slot(1)
-
-               # Apply a TrapezoidProfile to the Difference axis for smoother motion
-               self._diff_profile = TrapezoidProfile(
-                  TrapezoidProfile.Constraints(80, 320)
-               )
-               self._diff_setpoint = TrapezoidProfile.State()
-               self._diff_goal = TrapezoidProfile.State()
-
-               # Update the Difference setpoint and control the mechanism
-               self._diff_goal = TrapezoidProfile.State(5.0, 0.0)
-               self._diff_setpoint = self._diff_profile.calculate(0.020, self._diff_setpoint, self._diff_goal)
-
-               self._diff_mech.set_control(
-                  self._avg_request.with_position(10.0),
-                  self._diff_request
-                  .with_position(self._diff_setpoint.position)
-                  .with_velocity(self._diff_setpoint.velocity)
-               )
-
-   .. tab-item:: ``SimpleDifferentialMechanism``
-      :sync: simple-differential
-
-      The limited ``SimpleDifferentialMechanism`` accepts a single ``Differential*`` control request. These control requests contain a limited number of parameters compared to the non-differential requests. For example, ``DifferentialPositionVoltage`` does not support ``FeedForward`` or ``Velocity``. Additionally, all of these control requests run position PID on the Difference axis, and only Duty Cycle and Voltage :ref:`control output types <docs/api-reference/device-specific/talonfx/talonfx-control-intro:control output types>` are supported.
-
-      The ``Average*`` parameters specify the targets for the Average axis, while the ``Differential*`` parameters specify the targets for the Difference axis.
-
-      .. tab-set::
-
-         .. tab-item:: Java
-            :sync: Java
-
-            .. code-block:: java
-
-               // Run Motion Magic on the Average axis, unprofiled Position on the Difference axis
-               // Defaults to Slot 0 on Average, Slot 1 on Differential
-               final DifferentialMotionMagicVoltage request = new DifferentialMotionMagicVoltage(0, 0);
-
-               // Apply the control to the mechanism
-               simpleDiffMech.setControl(
-                  request.withAveragePosition(10.0)
-                     .withDifferentialPosition(5.0)
-               );
-
-         .. tab-item:: C++
-            :sync: C++
-
-            .. code-block:: cpp
-
-               // Run Motion Magic on the Average axis, unprofiled Position on the Difference axis
-               // Defaults to Slot 0 on Average, Slot 1 on Differential
-               controls::DifferentialMotionMagicVoltage request{0_tr, 0_tr};
-
-               // Apply the control to the mechanism
-               simpleDiffMech.SetControl(
-                  request.WithAveragePosition(10_tr)
-                     .WithDifferentialPosition(5_tr)
-               );
-
-         .. tab-item:: Python
-            :sync: python
-
-            .. code-block:: python
-
-               # Run Motion Magic on the Average axis, unprofiled Position on the Difference axis
-               # Defaults to Slot 0 on Average, Slot 1 on Differential
-               self._request = controls.DifferentialMotionMagicVoltage(0, 0)
-
-               # Apply the control to the mechanism
-               self._simple_diff_mech.set_control(
-                  self._request
-                  .with_average_position(10.0)
-                  .with_differential_position(5.0)
-               )
+         self._diff_mech.set_control(
+            self._avg_request.with_position(10.0),
+            self._diff_request
+            .with_position(self._diff_setpoint.position)
+            .with_velocity(self._diff_setpoint.velocity)
+         )
 
 Disabling Output
 ^^^^^^^^^^^^^^^^
@@ -293,7 +233,7 @@ Status signals relevant to the mechanism, such as the ``AveragePosition`` and ``
 Automatic Fault Protection
 --------------------------
 
-The differential mechanisms provide an optional ``periodic()`` (`Java <https://api.ctr-electronics.com/phoenix6/stable/java/com/ctre/phoenix6/mechanisms/DifferentialMechanism.html#periodic()>`__, `C++ <https://api.ctr-electronics.com/phoenix6/stable/cpp/classctre_1_1phoenix6_1_1mechanisms_1_1_differential_mechanism.html#aa6a39929cc2a6452707d7465b158093b>`__, `Python <https://api.ctr-electronics.com/phoenix6/stable/python/autoapi/phoenix6/mechanisms/differential_mechanism/index.html#phoenix6.mechanisms.differential_mechanism.DifferentialMechanism.disabled_reason>`__) function that, when called periodically, automatically detects dangerous fault conditions and disables the mechanism to prevent damage. The state of the mechanism can be fetched using ``getMechanismState()`` (`Java <https://api.ctr-electronics.com/phoenix6/stable/java/com/ctre/phoenix6/mechanisms/DifferentialMechanism.html#getMechanismState()>`__, `C++ <https://api.ctr-electronics.com/phoenix6/stable/cpp/classctre_1_1phoenix6_1_1mechanisms_1_1_differential_mechanism.html#ad59da45dc2b19f3867a07351587b2754>`__, `Python <https://api.ctr-electronics.com/phoenix6/stable/python/autoapi/phoenix6/mechanisms/differential_mechanism/index.html#phoenix6.mechanisms.differential_mechanism.DifferentialMechanism.periodic>`__).
+The differential mechanism provides an optional ``periodic()`` (`Java <https://api.ctr-electronics.com/phoenix6/stable/java/com/ctre/phoenix6/mechanisms/DifferentialMechanism.html#periodic()>`__, `C++ <https://api.ctr-electronics.com/phoenix6/stable/cpp/classctre_1_1phoenix6_1_1mechanisms_1_1_differential_mechanism.html#aa6a39929cc2a6452707d7465b158093b>`__, `Python <https://api.ctr-electronics.com/phoenix6/stable/python/autoapi/phoenix6/mechanisms/differential_mechanism/index.html#phoenix6.mechanisms.differential_mechanism.DifferentialMechanism.disabled_reason>`__) function that, when called periodically, automatically detects dangerous fault conditions and disables the mechanism to prevent damage. The state of the mechanism can be fetched using ``getMechanismState()`` (`Java <https://api.ctr-electronics.com/phoenix6/stable/java/com/ctre/phoenix6/mechanisms/DifferentialMechanism.html#getMechanismState()>`__, `C++ <https://api.ctr-electronics.com/phoenix6/stable/cpp/classctre_1_1phoenix6_1_1mechanisms_1_1_differential_mechanism.html#ad59da45dc2b19f3867a07351587b2754>`__, `Python <https://api.ctr-electronics.com/phoenix6/stable/python/autoapi/phoenix6/mechanisms/differential_mechanism/index.html#phoenix6.mechanisms.differential_mechanism.DifferentialMechanism.periodic>`__).
 
 .. note:: This section only applies when calling ``periodic()``.
 
