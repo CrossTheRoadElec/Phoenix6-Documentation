@@ -76,6 +76,7 @@ Phoenix 6 uses a separate, simpler set of namespaces and packages from Phoenix 5
                .. code-block:: java
 
                   // Phoenix 6 is in the com.ctre.phoenix6.* packages
+                  import com.ctre.phoenix6.CANBus;
                   import com.ctre.phoenix6.configs.CANcoderConfiguration;
                   import com.ctre.phoenix6.configs.TalonFXConfiguration;
                   import com.ctre.phoenix6.controls.DutyCycleOut;
@@ -84,9 +85,14 @@ Phoenix 6 uses a separate, simpler set of namespaces and packages from Phoenix 5
                   import com.ctre.phoenix6.signals.InvertedValue;
                   import com.ctre.phoenix6.sim.TalonFXSimState;
 
+                  import org.wpilib.hardware.bus.CANPort;
+
+                  // Devices are constructed on an explicit CAN bus
+                  final CANBus kCANBus = new CANBus(CANPort.CAN_S2);
+
                   // All hardware classes already have WPILib integration
-                  final TalonFX m_talonFX = new TalonFX(0);
-                  final CANcoder m_cancoder = new CANcoder(0);
+                  final TalonFX m_talonFX = new TalonFX(0, kCANBus);
+                  final CANcoder m_cancoder = new CANcoder(0, kCANBus);
 
                   final TalonFXSimState m_talonFXSim = m_talonFX.getSimState();
 
@@ -113,9 +119,12 @@ Phoenix 6 uses a separate, simpler set of namespaces and packages from Phoenix 5
 
                   // now types are organized cleanly by namespace
 
+                  // Devices are constructed on an explicit CAN bus
+                  static constexpr CANBus kCANBus{wpi::CANPort::CAN_S2};
+
                   // All hardware classes already have WPILib integration
-                  hardware::TalonFX m_talonFX{0};
-                  hardware::CANcoder m_cancoder{0};
+                  hardware::TalonFX m_talonFX{0, kCANBus};
+                  hardware::CANcoder m_cancoder{0, kCANBus};
 
                   sim::TalonFXSimState& m_talonFXSim{m_talonFX.GetSimState()};
 

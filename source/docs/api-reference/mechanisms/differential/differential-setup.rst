@@ -244,122 +244,59 @@ An example configuration for a differential wrist is shown below with the follow
 Building the Mechanism
 ----------------------
 
-The differential motor constants can then be used to construct the ``DifferentialMechanism`` (`Java <https://api.ctr-electronics.com/phoenix6/stable/java/com/ctre/phoenix6/mechanisms/DifferentialMechanism.html>`__, `C++ <https://api.ctr-electronics.com/phoenix6/stable/cpp/classctre_1_1phoenix6_1_1mechanisms_1_1_differential_mechanism.html>`__, `Python <https://api.ctr-electronics.com/phoenix6/stable/python/autoapi/phoenix6/mechanisms/differential_mechanism/index.html>`__) or ``SimpleDifferentialMechanism`` (`Java <https://api.ctr-electronics.com/phoenix6/stable/java/com/ctre/phoenix6/mechanisms/SimpleDifferentialMechanism.html>`__, `C++ <https://api.ctr-electronics.com/phoenix6/stable/cpp/classctre_1_1phoenix6_1_1mechanisms_1_1_simple_differential_mechanism.html>`__, `Python <https://api.ctr-electronics.com/phoenix6/stable/python/autoapi/phoenix6/mechanisms/simple_differential_mechanism/index.html>`__). The mechanisms have constructor overloads to provide a remote sensor for the Difference axis, such as the yaw of a Pigeon® 2.0.
+The differential motor constants can then be used to construct the ``DifferentialMechanism`` (`Java <https://api.ctr-electronics.com/phoenix6/stable/java/com/ctre/phoenix6/mechanisms/DifferentialMechanism.html>`__, `C++ <https://api.ctr-electronics.com/phoenix6/stable/cpp/classctre_1_1phoenix6_1_1mechanisms_1_1_differential_mechanism.html>`__, `Python <https://api.ctr-electronics.com/phoenix6/stable/python/autoapi/phoenix6/mechanisms/differential_mechanism/index.html>`__). The mechanism has constructor overloads to provide a remote sensor for the Difference axis, such as the yaw of a Pigeon® 2.0.
 
 .. tab-set::
 
-   .. tab-item:: ``DifferentialMechanism``
-      :sync: differential
+   .. tab-item:: Java
+      :sync: Java
 
-      .. tab-set::
+      .. code-block:: java
 
-         .. tab-item:: Java
-            :sync: Java
+         // Construct the mechanism, Difference axis uses half the difference between the motors
+         private final DifferentialMechanism<TalonFX> diffMech =
+            new DifferentialMechanism<TalonFX>(TalonFX::new, differentialConstants);
 
-            .. code-block:: java
+         // Construct the mechanism, Difference axis uses the yaw of a Pigeon 3
+         private final Pigeon3 pigeon3 = new Pigeon3(0, kCANBus);
+         private final DifferentialMechanism<TalonFX> diffMech =
+            new DifferentialMechanism<TalonFX>(
+               TalonFX::new, differentialConstants,
+               pigeon3, DifferentialPigeonSource.Yaw
+            );
 
-               // Construct the mechanism, Difference axis uses half the difference between the motors
-               private final DifferentialMechanism<TalonFX> diffMech =
-                  new DifferentialMechanism<TalonFX>(TalonFX::new, differentialConstants);
+   .. tab-item:: C++
+      :sync: C++
 
-               // Construct the mechanism, Difference axis uses the yaw of a Pigeon 2
-               private final Pigeon2 pigeon2 = new Pigeon2(0, kCANBus);
-               private final DifferentialMechanism<TalonFX> diffMech =
-                  new DifferentialMechanism<TalonFX>(
-                     TalonFX::new, differentialConstants,
-                     pigeon2, DifferentialPigeon2Source.Yaw
-                  );
+      .. code-block:: cpp
 
-         .. tab-item:: C++
-            :sync: C++
+         // Construct the mechanism, Difference axis uses half the difference between the motors
+         mechanisms::DifferentialMechanism<hardware::TalonFX> diffMech{differentialConstants};
 
-            .. code-block:: cpp
+         // Construct the mechanism, Difference axis uses the yaw of a Pigeon 3
+         hardware::Pigeon3 pigeon3{0, kCANBus};
+         mechanisms::DifferentialMechanism<hardware::TalonFX> diffMech{
+            differentialConstants, pigeon3,
+            mechanisms::DifferentialPigeonSource::Yaw
+         };
 
-               // Construct the mechanism, Difference axis uses half the difference between the motors
-               mechanisms::DifferentialMechanism<hardware::TalonFX> diffMech{differentialConstants};
+   .. tab-item:: Python
+      :sync: python
 
-               // Construct the mechanism, Difference axis uses the yaw of a Pigeon 2
-               hardware::Pigeon2 pigeon2{0, kCANBus};
-               mechanisms::DifferentialMechanism<hardware::TalonFX> diffMech{
-                  differentialConstants, pigeon2,
-                  mechanisms::DifferentialPigeon2Source::Yaw
-               };
+      .. code-block:: python
 
-         .. tab-item:: Python
-            :sync: python
+         # Construct the mechanism, Difference axis uses half the difference between the motors
+         self._diff_mech: mechanisms.DifferentialMechanism[hardware.TalonFX] = (
+            mechanisms.DifferentialMechanism(hardware.TalonFX, self._differential_constants)
+         )
 
-            .. code-block:: python
-
-               # Construct the mechanism, Difference axis uses half the difference between the motors
-               self._diff_mech: mechanisms.DifferentialMechanism[hardware.TalonFX] = (
-                  mechanisms.DifferentialMechanism(hardware.TalonFX, self._differential_constants)
-               )
-
-               # Construct the mechanism, Difference axis uses the yaw of a Pigeon 2
-               self._pigeon2 = hardware.Pigeon2(0, self._canbus)
-               self._diff_mech: mechanisms.DifferentialMechanism[hardware.TalonFX] = (
-                  mechanisms.DifferentialMechanism(
-                     hardware.TalonFX,
-                     self._differential_constants
-                     self._pigeon2,
-                     mechanisms.DifferentialPigeon2Source.YAW
-                  )
-               )
-
-   .. tab-item:: ``SimpleDifferentialMechanism``
-      :sync: simple-differential
-
-      .. tab-set::
-
-         .. tab-item:: Java
-            :sync: Java
-
-            .. code-block:: java
-
-               // Construct the mechanism, Difference axis uses half the difference between the motors
-               private final SimpleDifferentialMechanism<TalonFX> diffMech =
-                  new SimpleDifferentialMechanism<TalonFX>(TalonFX::new, differentialConstants);
-
-               // Construct the mechanism, Difference axis uses the yaw of a Pigeon 2
-               private final Pigeon2 pigeon2 = new Pigeon2(0, kCANBus);
-               private final SimpleDifferentialMechanism<TalonFX> diffMech =
-                  new SimpleDifferentialMechanism<TalonFX>(
-                     TalonFX::new, differentialConstants,
-                     pigeon2, DifferentialPigeon2Source.Yaw
-                  );
-
-         .. tab-item:: C++
-            :sync: C++
-
-            .. code-block:: cpp
-
-               // Construct the mechanism, Difference axis uses half the difference between the motors
-               mechanisms::SimpleDifferentialMechanism<hardware::TalonFX> diffMech{differentialConstants};
-
-               // Construct the mechanism, Difference axis uses the yaw of a Pigeon 2
-               hardware::Pigeon2 pigeon2{0, kCANBus};
-               mechanisms::SimpleDifferentialMechanism<hardware::TalonFX> diffMech{
-                  differentialConstants, pigeon2,
-                  mechanisms::DifferentialPigeon2Source::Yaw
-               };
-
-         .. tab-item:: Python
-            :sync: python
-
-            .. code-block:: python
-
-               # Construct the mechanism, Difference axis uses half the difference between the motors
-               self._diff_mech: mechanisms.SimpleDifferentialMechanism[hardware.TalonFX] = (
-                  mechanisms.SimpleDifferentialMechanism(hardware.TalonFX, self._differential_constants)
-               )
-
-               # Construct the mechanism, Difference axis uses the yaw of a Pigeon 2
-               self._pigeon2 = hardware.Pigeon2(0, self._canbus)
-               self._diff_mech: mechanisms.SimpleDifferentialMechanism[hardware.TalonFX] = (
-                  mechanisms.SimpleDifferentialMechanism(
-                     hardware.TalonFX,
-                     self._differential_constants
-                     self._pigeon2,
-                     mechanisms.DifferentialPigeon2Source.YAW
-                  )
-               )
+         # Construct the mechanism, Difference axis uses the yaw of a Pigeon 3
+         self._pigeon3 = hardware.Pigeon3(0, self._canbus)
+         self._diff_mech: mechanisms.DifferentialMechanism[hardware.TalonFX] = (
+            mechanisms.DifferentialMechanism(
+               hardware.TalonFX,
+               self._differential_constants
+               self._pigeon3,
+               mechanisms.DifferentialPigeonSource.YAW
+            )
+         )

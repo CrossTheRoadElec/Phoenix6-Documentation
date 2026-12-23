@@ -9,9 +9,21 @@ Phoenix Tuner X can also be installed on Windows using `winget <https://learn.mi
 
    winget install "Phoenix Tuner X"
 
-Phoenix Tuner X supports Windows 11 (21H2+), Android (9.0+), macOS on Apple Silicon (15.2+), and iOS (18.2+).
+An experimental Linux version of Phoenix Tuner X is available on `GitHub <https://github.com/CrossTheRoadElec/linux-tuner-experimental/releases>`__.
+
+OS Requirements
+---------------
+
+- Windows: Windows 11 (21H2+)
+- Android: Android 9.0+
+- macOS: macOS on Apple Silicon (15.2+)
+- iOS: iOS 18.2+
+- Linux (Experimental): Ubuntu 24.04+ (64-bit)
 
 .. tip:: Many UI elements contain hover tooltips. That means the user can hover over them with their mouse for a text explanation of what they do.
+
+Articles
+--------
 
 .. toctree::
    :maxdepth: 1

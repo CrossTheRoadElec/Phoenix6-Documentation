@@ -1,15 +1,9 @@
 CANivore® API
 =============
 
-All device constructors have an overload that takes a ``CANBus`` object (`Java <https://api.ctr-electronics.com/phoenix6/stable/java/com/ctre/phoenix6/CANBus.html>`__, `C++ <https://api.ctr-electronics.com/phoenix6/stable/cpp/classctre_1_1phoenix6_1_1_c_a_n_bus.html>`__, `Python <https://api.ctr-electronics.com/phoenix6/stable/python/autoapi/phoenix6/canbus/index.html>`__). The native roboRIO CAN bus can be constructed using ``CANBus.roboRIO()``. Otherwise, the ``CANBus`` constructor takes a string identifier. This identifier can be ``*`` to select the first available CANivore®, or it can be the CANivore® name or serial number. On non-FRC Linux systems, this string can also be a SocketCAN interface.
+All device constructors **require** a ``CANBus`` object (`Java <https://api.ctr-electronics.com/phoenix6/stable/java/com/ctre/phoenix6/CANBus.html>`__, `C++ <https://api.ctr-electronics.com/phoenix6/stable/cpp/classctre_1_1phoenix6_1_1_c_a_n_bus.html>`__, `Python <https://api.ctr-electronics.com/phoenix6/stable/python/autoapi/phoenix6/canbus/index.html>`__) to be passed in alongside the device ID. The native Systemcore and Motioncore CAN buses are selected by constructing the ``CANBus`` with the WPILib ``CANPort`` enum. Otherwise, the ``CANBus`` is constructed with a string identifier. This identifier can be ``*`` to select the first available CANivore®, or it can be the CANivore® name or serial number. On non-FRC Linux systems, this string can also be a SocketCAN interface.
 
 .. note:: If there are multiple CANivore® devices with the same name, the system will use the first CANivore® found.
-
-If no CAN bus string is passed into the constructor, or the CAN bus string is empty, the behavior is platform-dependent:
-
-- roboRIO: use the roboRIO native CAN bus
-- Windows: use the first CANivore® found
-- non-FRC Linux: use SocketCAN interface ``can0``
 
 .. tab-set::
 
@@ -18,8 +12,8 @@ If no CAN bus string is passed into the constructor, or the CAN bus string is em
 
       .. code-block:: java
 
-         final TalonFX fx_default = new TalonFX(0); // On roboRIO, this constructs a TalonFX on the RIO native CAN bus
-         final TalonFX fx_rio = new TalonFX(1, CANBus.roboRIO()); // This also constructs a TalonFX on the RIO native CAN bus
+         final TalonFX fx_s2 = new TalonFX(0, new CANBus(CANPort.CAN_S2)); // This constructs a TalonFX on the native Systemcore CAN bus S2
+         final TalonFX fx_s1 = new TalonFX(1, new CANBus(CANPort.CAN_S1)); // This constructs a TalonFX on the native Systemcore CAN bus S1
          final TalonFX fx_drivebase = new TalonFX(0, new CANBus("Drivebase")); // This constructs a TalonFX on the CANivore bus named "Drivebase"
          final CANcoder cc_elevator = new CANcoder(0, new CANBus("Elevator")); // This constructs a CANcoder on the CANivore bus named "Elevator"
 
@@ -28,8 +22,8 @@ If no CAN bus string is passed into the constructor, or the CAN bus string is em
 
       .. code-block:: c++
 
-         hardware::TalonFX fx_default{0}; // On roboRIO, this constructs a TalonFX on the RIO native CAN bus
-         hardware::TalonFX fx_rio{1, CANBus::RoboRIO()}; // This also constructs a TalonFX on the RIO native CAN bus
+         hardware::TalonFX fx_s2{0, CANBus{wpi::CANPort::CAN_S2}}; // This constructs a TalonFX on the native Systemcore CAN bus S2
+         hardware::TalonFX fx_s1{1, CANBus{wpi::CANPort::CAN_S1}}; // This constructs a TalonFX on the native Systemcore CAN bus S1
          hardware::TalonFX fx_drivebase{0, CANBus{"Drivebase"}}; // This constructs a TalonFX on the CANivore bus named "Drivebase"
          hardware::CANcoder cc_elevator{0, CANBus{"Elevator"}}; // This constructs a CANcoder on the CANivore bus named "Elevator"
 
@@ -38,10 +32,16 @@ If no CAN bus string is passed into the constructor, or the CAN bus string is em
 
       .. code-block:: python
 
-         self._fx_default = hardware.TalonFX(0) # On roboRIO, this constructs a TalonFX on the RIO native CAN bus
-         self._fx_rio = hardware.TalonFX(1, CANBus.roborio()) # This also constructs a TalonFX on the RIO native CAN bus
+         self._fx_s2 = hardware.TalonFX(0, CANBus(wpilib.CANPort.CAN_S2)) # This constructs a TalonFX on the native Systemcore CAN bus S2
+         self._fx_s1 = hardware.TalonFX(1, CANBus(wpilib.CANPort.CAN_S1)) # This constructs a TalonFX on the native Systemcore CAN bus S1
          self._fx_drivebase = hardware.TalonFX(0, CANBus("Drivebase")) # This constructs a TalonFX on the CANivore bus named "Drivebase"
          self._cc_elevator = hardware.CANcoder(0, CANBus("Elevator")) # This constructs a CANcoder on the CANivore bus named "Elevator"
+
+If the ``CANBus`` is constructed with an empty string (or without any arguments), it selects the default CAN bus for the platform:
+
+- Systemcore: use ``CANPort.CAN_S2``
+- Windows: use the first CANivore® found
+- non-FRC Linux: use SocketCAN interface ``can0``
 
 The ``CANBus`` API can also be used to retrieve information about any given CAN bus, such as the bus utilization.
 

@@ -26,7 +26,7 @@ Phoenix 6 devices are supported on the below CAN bus adapters.
    .. tab-item:: FRC
       :sync: FRC
 
-      - roboRIO
+      - Supported FRC Robot Controller (2027): Systemcore (built-in CAN buses and Motioncore CAN buses)
       - `CANivore® <https://store.ctr-electronics.com/canivore/>`__
 
    .. tab-item:: non-FRC
@@ -47,7 +47,7 @@ Phoenix 6 supports a plethora of languages and operating systems. The table foun
       +--------------------------------------------+-----------------------+-----------------------------------------------------------+---------------------------------------------------------------------------------+
       | Targets                                    | Supported Languages   | Supports :doc:`CANivore® </docs/canivore/canivore-intro>` | Supports :doc:`High-Fidelity Simulation </docs/api-reference/simulation/index>` |
       +============================================+=======================+===========================================================+=================================================================================+
-      | NI roboRIO                                 | Java, C++, Python     | Yes                                                       | n/a                                                                             |
+      | Systemcore                                 | Java, C++, Python     | Yes                                                       | n/a                                                                             |
       +--------------------------------------------+-----------------------+-----------------------------------------------------------+---------------------------------------------------------------------------------+
       | Windows 10/11 x86-64                       | Java, C++, Python     | Yes                                                       | Yes                                                                             |
       +--------------------------------------------+-----------------------+-----------------------------------------------------------+---------------------------------------------------------------------------------+
@@ -71,12 +71,12 @@ Phoenix 6 supports a plethora of languages and operating systems. The table foun
 
 .. [1] Supported Linux x86-64 (desktop) targets:
 
-   - Ubuntu 22.04 or newer
-   - Debian Bookworm or newer
+   - Ubuntu 24.04 or newer
+   - Debian Trixie or newer
 
 .. [2] Supported Linux ARM64 targets:
 
    - Raspberry Pi
    - NVIDIA Jetson (Jetpack 6 or newer)
-   - Ubuntu 22.04 or newer
-   - Debian Bookworm or newer
+   - Ubuntu 24.04 or newer
+   - Debian Trixie or newer

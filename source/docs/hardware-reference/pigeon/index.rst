@@ -1,35 +1,51 @@
-Pigeon® 2.0
-===========
+Pigeon®
+=======
 
-Pigeon® 2.0 is the next evolution in the family of Pigeon® IMUs.
+.. tab-set::
 
-With no on-boot calibration or temperature calibration required and dramatic improvement to drift, the Pigeon® 2.0 is the easiest IMU to use yet.
+   .. tab-item:: Pigeon® 3.0
+
+      The all-new Pigeon® 3.0 delivers a fully-calibrated 6-axis IMU that gives robotics teams and automation professionals reliable heading, orientation, and motion data right out of the box. This is the next generation of motion tracking for robotics, combining advanced sensor fusion, improved drift performance, and simplified integration into a single compact IMU.
+
+      .. grid:: 2
+
+         .. grid-item-card:: Store Page
+            :link: https://store.ctr-electronics.com/products/pigeon-3-0/
+            :link-type: url
+
+            CAD and purchase instructions.
+
+   .. tab-item:: Pigeon® 2.0
+
+      Pigeon® 2.0 is the next evolution in the family of Pigeon® IMUs.
+
+      With no on-boot calibration or temperature calibration required and dramatic improvement to drift, the Pigeon® 2.0 is the easiest IMU to use yet.
+
+      .. grid:: 2
+
+         .. grid-item-card:: Store Page
+            :link: https://store.ctr-electronics.com/pigeon-2/
+            :link-type: url
+
+            CAD and purchase instructions.
+
+         .. grid-item-card:: Hardware User Manual
+            :link: https://store.ctr-electronics.com/content/user-manual/Pigeon2%20User's%20Guide.pdf
+            :link-type: url
+
+            Wiring and mount instructions in PDF format.
 
 .. toctree::
    :maxdepth: 1
 
    pigeon-issues
 
-.. grid:: 2
-
-   .. grid-item-card:: Store Page
-      :link: https://store.ctr-electronics.com/pigeon-2/
-      :link-type: url
-
-      CAD and purchase instructions.
-
-   .. grid-item-card:: Hardware User Manual
-      :link: https://store.ctr-electronics.com/content/user-manual/Pigeon2%20User's%20Guide.pdf
-      :link-type: url
-
-      Wiring and mount instructions in PDF format.
-
 Status Light Reference
 ----------------------
 
 .. image:: images/pigeon2-status-led-location.png
    :width: 30%
-   :alt: Pigeon 2 led location
+   :alt: Pigeon led location
 
 .. important:: If the status lights do not exactly match any of the blink codes below, the device may be alternating between multiple blink codes (most commonly between good and bad CAN).
 
@@ -211,7 +227,7 @@ Status Light Reference
 Mount Calibration
 -----------------
 
-It is recommended to perform a mount calibration when placement of the Pigeon® 2.0 has been finalized. This can be done via the :doc:`Calibration page </docs/tuner/pigeon-cal>` in Tuner X.
+It is recommended to perform a mount calibration when placement of a Pigeon® 3.0 or Pigeon® 2.0 has been finalized. This can be done via the :doc:`Calibration page </docs/tuner/pigeon-cal>` in Tuner X.
 
 .. image:: images/mount-calibration.png
    :width: 70%

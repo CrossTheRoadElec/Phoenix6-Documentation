@@ -14,8 +14,8 @@ In the below example, note that devices are initialized with two arguments. Thes
 
       .. code-block:: java
 
-         // initialize devices on the rio can bus
-         final CANBus kCANBus = CANBus.roboRIO();
+         // initialize devices on the Systemcore CAN bus S2
+         final CANBus kCANBus = new CANBus(CANPort.CAN_S2);
          final TalonFX m_leftLeader = new TalonFX(0, kCANBus);
          final TalonFX m_rightLeader = new TalonFX(1, kCANBus);
 
@@ -41,8 +41,8 @@ In the below example, note that devices are initialized with two arguments. Thes
 
       .. code-block:: cpp
 
-         // initialize devices on the rio can bus
-         static constexpr CANBus kCANBus = CANBus::RoboRIO();
+         // initialize devices on the Systemcore CAN bus S2
+         static constexpr CANBus kCANBus{wpi::CANPort::CAN_S2};
          hardware::TalonFX m_leftLeader{0, kCANBus};
          hardware::TalonFX m_rightLeader{1, kCANBus};
 
@@ -68,8 +68,8 @@ In the below example, note that devices are initialized with two arguments. Thes
 
       .. code-block:: python
 
-         # initialize devices on the rio can bus
-         self.canbus = CANBus.roborio()
+         # initialize devices on the Systemcore CAN bus S2
+         self.canbus = CANBus(wpilib.CANPort.CAN_S2)
          self.left_leader = hardware.TalonFX(0, self.canbus)
          self.right_leader = hardware.TalonFX(1, self.canbus)
 

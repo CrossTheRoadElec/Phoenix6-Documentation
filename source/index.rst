@@ -13,11 +13,11 @@ The Phoenix 6 software framework allows you to control and configure your `CTR E
 .. grid:: 1 2 2 2
    :gutter: 3
 
-   .. grid-item-card:: New for 2026
+   .. grid-item-card:: New for 2027
       :link: docs/yearly-changes/yearly-changelog
       :link-type: doc
 
-      What's new in Phoenix 6 for 2026.
+      What's new in Phoenix 6 for 2027.
 
    .. grid-item-card:: Migration Guide
       :link: docs/migration/migration-guide/index
@@ -74,7 +74,7 @@ The Phoenix 6 software framework allows you to control and configure your `CTR E
    docs/hardware-reference/candi/index
    docs/hardware-reference/candle/index
    docs/hardware-reference/canrange/index
-   docs/hardware-reference/pigeon2/index
+   docs/hardware-reference/pigeon/index
    docs/hardware-reference/talonfx/index
    docs/hardware-reference/talonfxs/index
 

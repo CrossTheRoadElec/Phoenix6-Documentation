@@ -13,10 +13,10 @@ The Phoenix 6 signal logger provides the following advantages over alternatives:
 - **Custom user signals** can be logged alongside the automatically captured status signals on the **same timebase**.
 - The **highly efficient** ``hoot`` file format minimizes the **size** of the log files and the **CPU usage** of the logger.
 
-The signal logging API is available through static functions in the ``SignalLogger`` (`Java <https://api.ctr-electronics.com/phoenix6/stable/java/com/ctre/phoenix6/SignalLogger.html>`__, `C++ <https://api.ctr-electronics.com/phoenix6/stable/cpp/classctre_1_1phoenix6_1_1_signal_logger.html>`__, `Python <https://api.ctr-electronics.com/phoenix6/stable/python/autoapi/phoenix6/signal_logger/index.html#phoenix6.signal_logger.SignalLogger>`__) class. Signal logging is **enabled by default** on a roboRIO 1 with a USB flash drive or a roboRIO 2, where logging is started by any of the following (whichever occurs first):
+The signal logging API is available through static functions in the ``SignalLogger`` (`Java <https://api.ctr-electronics.com/phoenix6/stable/java/com/ctre/phoenix6/SignalLogger.html>`__, `C++ <https://api.ctr-electronics.com/phoenix6/stable/cpp/classctre_1_1phoenix6_1_1_signal_logger.html>`__, `Python <https://api.ctr-electronics.com/phoenix6/stable/python/autoapi/phoenix6/signal_logger/index.html#phoenix6.signal_logger.SignalLogger>`__) class. Signal logging is **enabled by default** on the Systemcore and in simulation, where logging is started by any of the following (whichever occurs first):
 
 - It has been at least 1 second since program startup (allowing for calls to ``setPath``), and the robot is enabled.
-- It has been at least 5 seconds since program startup (allowing for calls to ``setPath``), and the Driver Station is connected to the robot.
+- It has been at least 5 seconds since program startup (allowing for calls to ``setPath``), and the Driver Station is connected to the robot (if on a Systemcore).
 
 Users can disable this behavior by calling ``SignalLogger.enableAutoLogging(false)`` (`Java <https://api.ctr-electronics.com/phoenix6/stable/java/com/ctre/phoenix6/SignalLogger.html#enableAutoLogging(boolean)>`__, `C++ <https://api.ctr-electronics.com/phoenix6/stable/cpp/classctre_1_1phoenix6_1_1_signal_logger.html#ae9261bb623fbc9cb4040fedeedc5c91e>`__, `Python <https://api.ctr-electronics.com/phoenix6/stable/python/autoapi/phoenix6/signal_logger/index.html#phoenix6.signal_logger.SignalLogger.enable_auto_logging>`__) at robot program startup.
 
@@ -27,7 +27,9 @@ Setting Log Path
 
 The logging directory can optionally be changed using ``SignalLogger.setPath()`` (`Java <https://api.ctr-electronics.com/phoenix6/stable/java/com/ctre/phoenix6/SignalLogger.html#setPath(java.lang.String)>`__, `C++ <https://api.ctr-electronics.com/phoenix6/stable/cpp/classctre_1_1phoenix6_1_1_signal_logger.html#a5178de40e2d9e4d49d646f8d5f54d0f7>`__, `Python <https://api.ctr-electronics.com/phoenix6/stable/python/autoapi/phoenix6/signal_logger/index.html#phoenix6.signal_logger.SignalLogger.set_path>`__). If the specified directory does not exist, ``SignalLogger.setPath()`` will return an error code. Setting the path while logging will restart the log.
 
-The below example sets the logging path to a ``ctre-logs`` folder on the first USB drive found.
+By default, logs on the Systemcore are written to a ``logs`` folder on the first USB flash drive found, or ``/home/systemcore/logs`` if no flash drive is available. On all other platforms, logs are written to a ``logs`` folder in the current working directory.
+
+The below example sets the logging path to a ``ctre-logs`` folder in the Systemcore home directory.
 
 .. tab-set::
 
@@ -36,21 +38,21 @@ The below example sets the logging path to a ``ctre-logs`` folder on the first U
 
       .. code-block:: java
 
-         SignalLogger.setPath("/media/sda1/ctre-logs/");
+         SignalLogger.setPath("/home/systemcore/ctre-logs/");
 
    .. tab-item:: C++
       :sync: cpp
 
       .. code-block:: cpp
 
-         SignalLogger::SetPath("/media/sda1/ctre-logs/");
+         SignalLogger::SetPath("/home/systemcore/ctre-logs/");
 
    .. tab-item:: Python
       :sync: python
 
       .. code-block:: python
 
-         SignalLogger.set_path("/media/sda1/ctre-logs/")
+         SignalLogger.set_path("/home/systemcore/ctre-logs/")
 
 .. note:: Each CAN bus gets its own dedicated log file. All logs will be placed in a subfolder named after the date and time of the start of the program.
 
@@ -251,7 +253,7 @@ Any log that contains a :doc:`pro-licensed </docs/licensing/licensing>` device w
 Low Storage Space Behavior
 --------------------------
 
-If the target drive (i.e. flash drive or roboRIO internal storage) reaches 50 MB free space, old logs will be deleted, and a warning will be printed.
+If the target drive (i.e. flash drive or Systemcore internal storage) reaches 50 MB free space, old logs will be deleted, and a warning will be printed.
 
 If the target drive reaches 5 MB of free space, logging will be stopped, and an error will be printed. Logging cannot be resumed until more disk space is made available.
 

@@ -124,5 +124,5 @@ Troubleshooting
 
 - Is the latest **Phoenix 6** firmware flashed onto the device?
 
-- **FRC Only**: If using Season Pass, is the roboRIO configured with the `correct team number <https://docs.wpilib.org/en/stable/docs/zero-to-robot/step-3/roborio2-imaging.html#setting-the-roborio-team-number>`__?
+- **FRC Only**: If using Season Pass, is the Systemcore configured with the correct team number? The team number can be set in the configuration tab of the Systemcore web interface at ``http://robot.local/configure``.
 

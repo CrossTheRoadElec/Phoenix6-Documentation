@@ -4,23 +4,23 @@ accessible-pygments==0.0.5
     # via furo
 alabaster==1.0.0
     # via sphinx
-babel==2.18.0
+babel==2.19.0
     # via sphinx
 beautifulsoup4==4.15.0
     # via furo
-black==26.10.1
+black==26.12.0
     # via phoenix-documentation
-certifi==2026.10.19
+certifi==2026.11.20
     # via requests
-charset-normalizer==3.5.2
+charset-normalizer==3.5.3
     # via requests
-click==8.5.0
+click==8.5.1
     # via black
 colorama==0.4.6 ; sys_platform == 'win32'
     # via sphinx
 data==0.4
     # via latex
-decorator==5.3.1
+decorator==5.3.2
     # via data
 doc8==2.0.0
     # via phoenix-documentation
@@ -36,7 +36,7 @@ furo==2025.12.19
     # via phoenix-documentation
 future==1.0.0
     # via latex
-idna==3.20
+idna==3.22
     # via requests
 imagesize==2.0.1
     # via sphinx
@@ -50,18 +50,18 @@ latex==0.7.0
     # via phoenix-documentation
 markupsafe==3.0.4
     # via jinja2
-mypy-extensions==1.1.0
+mypy-extensions==1.2.0
     # via black
-packaging==26.3
+packaging==26.4
     # via
     #   black
     #   phoenix-documentation
     #   sphinx
 pathspec==1.1.1
     # via black
-platformdirs==4.13.5
+platformdirs==4.16.0
     # via black
-pygments==2.21.0
+pygments==2.21.1
     # via
     #   accessible-pygments
     #   doc8
@@ -84,9 +84,9 @@ six==1.17.0
     # via
     #   data
     #   sphinxext-remoteliteralinclude
-snowballstemmer==3.1.1
+snowballstemmer==3.2.1
     # via sphinx
-soupsieve==3.0.3
+soupsieve==4.1.6
     # via beautifulsoup4
 sphinx==9.2.0
     # via
@@ -110,7 +110,7 @@ sphinx-build-compatibility @ git+https://github.com/readthedocs/sphinx-build-com
     # via phoenix-documentation
 sphinx-copybutton==0.5.2
     # via phoenix-documentation
-sphinx-design==0.7.0
+sphinx-design==0.8.0
     # via phoenix-documentation
 sphinx-hoverxref==1.4.2
     # via phoenix-documentation
@@ -140,13 +140,13 @@ sphinxext-rediraffe==0.3.0
     # via phoenix-documentation
 sphinxext-remoteliteralinclude==0.6.1
     # via phoenix-documentation
-stevedore==5.9.1
+stevedore==5.10.0
     # via doc8
 tempdir==0.7.1
     # via latex
 typing-extensions==4.16.0
     # via beautifulsoup4
-urllib3==2.8.0
+urllib3==2.8.1
     # via
     #   phoenix-documentation
     #   requests

@@ -1,12 +1,15 @@
 CANivore® Setup
 ===============
 
-Installing for roboRIO
-----------------------
+Installing for Systemcore
+-------------------------
 
-.. note:: Phoenix Tuner X requires a 2023 roboRIO image or newer to configure the CANivore®.
+The Systemcore requires the ``canivore-usb`` package to be installed before a CANivore® can be used.
 
-No additional steps are required. The roboRIO comes with the ``canivore-usb`` kernel module pre-installed.
+1. Download the `canivore-usb package for Systemcore <https://ctre.download/files/systemcore/canivore-usb_1.18_systemcoreos_27.1.ipk>`__.
+2. Navigate to the Systemcore web interface at ``http://robot.local``.
+3. Click the :guilabel:`Add Package` card.
+4. Select the downloaded ``.ipk`` file and install the package.
 
 Installing for Linux (non-FRC)
 ------------------------------

@@ -18,7 +18,7 @@ Putting this all together results in the example shown below.
 
       .. code-block:: java
 
-         private final TalonFX m_motor = new TalonFX(0);
+         private final TalonFX m_motor = new TalonFX(0, new CANBus(CANPort.CAN_S2));
          private final VoltageOut m_voltReq = new VoltageOut(0.0);
 
          private final SysIdRoutine m_sysIdRoutine =
@@ -42,7 +42,7 @@ Putting this all together results in the example shown below.
 
       .. code-block:: cpp
 
-         hardware::TalonFX m_motor{0};
+         hardware::TalonFX m_motor{0, CANBus{wpi::CANPort::CAN_S2}};
          controls::VoltageOut m_voltReq{0_V};
 
          frc2::sysid::SysIdRoutine m_sysIdRoutine{
@@ -68,7 +68,7 @@ Putting this all together results in the example shown below.
 
       .. code-block:: python
 
-         self.motor = hardware.TalonFX(0)
+         self.motor = hardware.TalonFX(0, CANBus(wpilib.CANPort.CAN_S2))
          self.voltage_req = controls.VoltageOut(0)
 
          self.sys_id_routine = SysIdRoutine(

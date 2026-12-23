@@ -11,8 +11,10 @@ Phoenix 6 motor controller classes such as ``TalonFX`` (`Java <https://api.ctr-e
       .. code-block:: java
 
          // instantiate motor controllers
-         final TalonFX m_motorLeft = new TalonFX(0);
-         final TalonFX m_motorRight = new TalonFX(1);
+         final CANBus kCANBus = new CANBus(CANPort.CAN_S2);
+
+         final TalonFX m_motorLeft = new TalonFX(0, kCANBus);
+         final TalonFX m_motorRight = new TalonFX(1, kCANBus);
 
          // create DifferentialDrive object for robot control
          final DifferentialDrive m_diffDrive = new DifferentialDrive(
@@ -47,8 +49,10 @@ Phoenix 6 motor controller classes such as ``TalonFX`` (`Java <https://api.ctr-e
       .. code-block:: cpp
 
          // instantiate motor controllers
-         hardware::TalonFX m_motorLeft{0};
-         hardware::TalonFX m_motorRight{1};
+         static constexpr CANBus kCANBus{wpi::CANPort::CAN_S2};
+
+         hardware::TalonFX m_motorLeft{0, kCANBus};
+         hardware::TalonFX m_motorRight{1, kCANBus};
 
          // create differentialdrive object for robot control
          frc::DifferentialDrive m_diffDrive{
@@ -66,8 +70,9 @@ Phoenix 6 motor controller classes such as ``TalonFX`` (`Java <https://api.ctr-e
 
          def __init__(self):
             # instantiate motor controllers
-            self.motor_left = hardware.TalonFX(0)
-            self.motor_right = hardware.TalonFX(1)
+            canbus = CANBus(wpilib.CANPort.CAN_S2)
+            self.motor_left = hardware.TalonFX(0, canbus)
+            self.motor_right = hardware.TalonFX(1, canbus)
 
             # create DifferentialDrive object for robot control
             self.diff_drive = wpilib.drive.DifferentialDrive(

@@ -10,6 +10,6 @@ Hardware Reference
    candi/index
    candle/index
    canrange/index
-   pigeon2/index
+   pigeon/index
    talonfx/index
    talonfxs/index

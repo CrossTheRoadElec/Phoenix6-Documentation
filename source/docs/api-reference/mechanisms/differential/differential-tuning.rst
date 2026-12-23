@@ -5,8 +5,6 @@ Tuning a Differential Mechanism
 
 Because a differential mechanism has :ref:`two axes of motion <docs/api-reference/mechanisms/differential/differential-overview:what is a differential mechanism?>`, it also needs separate sets of PID gains for the Average axis (typically Slot 0) and the Difference axis (typically Slot 1). These gains are applied to the :ref:`differential leader <docs/api-reference/mechanisms/differential/differential-overview:differential leader and follower>`.
 
-.. warning:: Tuner X only supports the ``SimpleDifferentialMechanism`` control requests. For full functionality while tuning, use the ``DifferentialMechanism`` API for control and Tuner X for plotting and configs. See :doc:`/docs/api-reference/mechanisms/differential/using-differential-mech` for more information.
-
 Tuning a differential mechanism typically involves three steps:
 
 Step 1: Weak kP on the Difference Axis
@@ -16,7 +14,7 @@ When tuning closed-loop control on a differential mechanism, it is important tha
 
 In Tuner X, select the differential leader motor controller. The ``DifferentialPosition`` signal can be plotted to determine a reasonable setpoint.
 
-From there, apply an open-loop request to the average axis and a position closed-loop request to the Difference axis (for ``SimpleDifferentialMechanism``, use the ``Differential{OutputType}`` requests). Adjust the kP on the Difference axis until there is a reasonable amount of resistance to motion without oscillation.
+From there, apply an open-loop request to the average axis and a position closed-loop request to the Difference axis. Adjust the kP on the Difference axis until there is a reasonable amount of resistance to motion without oscillation.
 
 .. important:: Do not try to optimize the feedforward and PID gains on the Difference axis at this point.
 
